@@ -1,0 +1,116 @@
+; Pure Kotoba S-form Companion Ontology for cloud-itonami/app-itonami-cloud-itonami-iso3166-cyp
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology cloud.itonami.cypruspublicprocurementmarketentry.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-15")
+  (:authority "cloud-itonami/app-itonami-cloud-itonami-iso3166-cyp")
+  (:iri-base "https://itonami.cloud/ns/cyprus-public-procurement-market-entry#")
+
+  (class :cyprus-public-procurement-market-entry/IncorporatedOperator
+    (:extends [:kotoba/Resource])
+    (:implements [:cyprus-public-procurement-market-entry/DomainGovernedArtifact])
+    (:primary-key :cyprus-public-procurement-market-entry/entityId)
+    (:required [:cyprus-public-procurement-market-entry/entityId :cyprus-public-procurement-market-entry/drcorRegistrationNumber :cyprus-public-procurement-market-entry/legalName :cyprus-public-procurement-market-entry/incorporationDate :cyprus-public-procurement-market-entry/taxRegistrationNumber :cyprus-public-procurement-market-entry/vatNumber :cyprus-public-procurement-market-entry/isActive])
+    (:invariant "An IncorporatedOperator must have a valid DRCOR registration number and a non-null incorporationDate; isActive must be true before any procu")
+    (:meaning "governed-entity"))
+
+  (class :cyprus-public-procurement-market-entry/ProcurementEligibilityRecord
+    (:extends [:kotoba/Resource])
+    (:implements [:cyprus-public-procurement-market-entry/DomainGovernedArtifact])
+    (:primary-key :cyprus-public-procurement-market-entry/eligibilityId)
+    (:required [:cyprus-public-procurement-market-entry/eligibilityId :cyprus-public-procurement-market-entry/operatorEntityId :cyprus-public-procurement-market-entry/eligibilityStatus :cyprus-public-procurement-market-entry/selfCleaningApplied :cyprus-public-procurement-market-entry/selfCleaningDate :cyprus-public-procurement-market-entry/exclusionGroundsCleared :cyprus-public-procurement-market-entry/lastAssessedAt :cyprus-public-procurement-market-entry/entityId])
+    (:invariant "A ProcurementEligibilityRecord cannot have eligibilityStatus of 'eligible' unless selfCleaningApplied is false OR (selfCleaningApplied is tr")
+    (:meaning "eligibility-gate"))
+
+  (class :cyprus-public-procurement-market-entry/PublicProcurementTender
+    (:extends [:kotoba/Resource])
+    (:implements [:cyprus-public-procurement-market-entry/DomainGovernedArtifact])
+    (:primary-key :cyprus-public-procurement-market-entry/tenderId)
+    (:required [:cyprus-public-procurement-market-entry/tenderId :cyprus-public-procurement-market-entry/tenderTitle :cyprus-public-procurement-market-entry/issuingAuthority :cyprus-public-procurement-market-entry/publicationDate :cyprus-public-procurement-market-entry/submissionDeadline :cyprus-public-procurement-market-entry/estimatedContractValue :cyprus-public-procurement-market-entry/procedureType :cyprus-public-procurement-market-entry/eligibilityId])
+    (:invariant "A RegulatoryStandingRecord must have all three standing fields (drcorStanding, taxStanding, socialSecurityStanding) populated; hasOutstandin")
+    (:meaning "compliance-snapshot"))
+
+  (class :cyprus-public-procurement-market-entry/RegulatoryStandingRecord
+    (:extends [:kotoba/Resource])
+    (:implements [:cyprus-public-procurement-market-entry/DomainGovernedArtifact])
+    (:primary-key :cyprus-public-procurement-market-entry/standingId)
+    (:required [:cyprus-public-procurement-market-entry/standingId :cyprus-public-procurement-market-entry/operatorEntityId :cyprus-public-procurement-market-entry/drcorStanding :cyprus-public-procurement-market-entry/taxStanding :cyprus-public-procurement-market-entry/socialSecurityStanding :cyprus-public-procurement-market-entry/snapshotDate :cyprus-public-procurement-market-entry/hasOutstandingFilings :cyprus-public-procurement-market-entry/entityId])
+    (:invariant "A CompliancePhase with governorApprovalRequired true cannot transition to 'completed' without a corresponding governor approval audit entry")
+    (:meaning "workflow-state"))
+
+  (class :cyprus-public-procurement-market-entry/CompliancePhase
+    (:extends [:kotoba/Resource])
+    (:implements [:cyprus-public-procurement-market-entry/DomainGovernedArtifact])
+    (:primary-key :cyprus-public-procurement-market-entry/phaseId)
+    (:required [:cyprus-public-procurement-market-entry/phaseId :cyprus-public-procurement-market-entry/phaseName :cyprus-public-procurement-market-entry/phaseStatus :cyprus-public-procurement-market-entry/startedAt :cyprus-public-procurement-market-entry/completedAt :cyprus-public-procurement-market-entry/governorApprovalRequired :cyprus-public-procurement-market-entry/entityId])
+    (:invariant "An AuditLedgerEntry is append-only; once written, its payloadHash and eventTimestamp must never be modified. Every phase transition must pro")
+    (:meaning "immutable-record"))
+
+  (class :cyprus-public-procurement-market-entry/AuditLedgerEntry
+    (:extends [:kotoba/Resource])
+    (:implements [:cyprus-public-procurement-market-entry/DomainGovernedArtifact])
+    (:primary-key :cyprus-public-procurement-market-entry/ledgerEntryId)
+    (:required [:cyprus-public-procurement-market-entry/ledgerEntryId :cyprus-public-procurement-market-entry/eventType :cyprus-public-procurement-market-entry/eventTimestamp :cyprus-public-procurement-market-entry/actorId :cyprus-public-procurement-market-entry/payloadHash :cyprus-public-procurement-market-entry/relatedEntityId :cyprus-public-procurement-market-entry/phaseId])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "Immutable audit record of a compliance-relevant event in the operator's market-entry journey, supporting transparency and accountability."))
+
+  (relation :cyprus-public-procurement-market-entry/operatorEligibilityAssessment
+    (:from :cyprus-public-procurement-market-entry/IncorporatedOperator)
+    (:to :cyprus-public-procurement-market-entry/ProcurementEligibilityRecord)
+    (:foreign-key :cyprus-public-procurement-market-entry/entityId))
+
+  (relation :cyprus-public-procurement-market-entry/operatorRegulatoryStanding
+    (:from :cyprus-public-procurement-market-entry/IncorporatedOperator)
+    (:to :cyprus-public-procurement-market-entry/RegulatoryStandingRecord)
+    (:foreign-key :cyprus-public-procurement-market-entry/entityId))
+
+  (relation :cyprus-public-procurement-market-entry/operatorPhaseProgression
+    (:from :cyprus-public-procurement-market-entry/IncorporatedOperator)
+    (:to :cyprus-public-procurement-market-entry/CompliancePhase)
+    (:foreign-key :cyprus-public-procurement-market-entry/entityId))
+
+  (relation :cyprus-public-procurement-market-entry/tenderEligibilityCheck
+    (:from :cyprus-public-procurement-market-entry/ProcurementEligibilityRecord)
+    (:to :cyprus-public-procurement-market-entry/PublicProcurementTender)
+    (:foreign-key :cyprus-public-procurement-market-entry/eligibilityId))
+
+  (relation :cyprus-public-procurement-market-entry/phaseAuditTrail
+    (:from :cyprus-public-procurement-market-entry/CompliancePhase)
+    (:to :cyprus-public-procurement-market-entry/AuditLedgerEntry)
+    (:foreign-key :cyprus-public-procurement-market-entry/phaseId))
+
+  (action :cyprus-public-procurement-market-entry/verify-drcor-registration
+    (:target :cyprus-public-procurement-market-entry/IncorporatedOperator)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Query DRCOR to confirm the operator's active registration status under Cap. 113 and update the isActive property."))
+
+  (action :cyprus-public-procurement-market-entry/assess-self-cleaning-eligibility
+    (:target :cyprus-public-procurement-market-entry/ProcurementEligibilityRecord)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Evaluate whether the operator qualifies for Article 57(6)-(7) self-cleaning under N.73(I)/2016 and update eligibility status."))
+
+  (action :cyprus-public-procurement-market-entry/advance-compliance-phase
+    (:target :cyprus-public-procurement-market-entry/CompliancePhase)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Transition the compliance phase to the next state, enforcing governor approval gates where required."))
+
+  (action :cyprus-public-procurement-market-entry/record-regulatory-standing-snapshot
+    (:target :cyprus-public-procurement-market-entry/RegulatoryStandingRecord)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Capture a point-in-time snapshot of the operator's standing across DRCOR, Tax Department, and social insurance registries."))
+
+  (action :cyprus-public-procurement-market-entry/log-audit-ledger-event
+    (:target :cyprus-public-procurement-market-entry/AuditLedgerEntry)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Append an immutable, hash-verified entry to the audit ledger for a compliance-relevant event."))
+
+)
