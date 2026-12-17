@@ -8,17 +8,29 @@ import type {
 } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 
-export namespace recordRegulatoryStandingSnapshot {
+export namespace recordCrosswalkEdge {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    conceptNodeId: {
+      displayName: 'ConceptNodeId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
       nullable: false;
       type: 'timestamp';
     };
-    drcorStanding: {
-      displayName: 'DrcorStanding';
+    crosswalkEdgeId: {
+      displayName: 'CrosswalkEdgeId';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -28,12 +40,6 @@ export namespace recordRegulatoryStandingSnapshot {
       multiplicity: false;
       nullable: false;
       type: 'boolean';
-    };
-    entityId: {
-      displayName: 'EntityId';
-      multiplicity: false;
-      nullable: true;
-      type: 'string';
     };
     executionMode: {
       displayName: 'ExecutionMode';
@@ -47,38 +53,32 @@ export namespace recordRegulatoryStandingSnapshot {
       nullable: false;
       type: 'string';
     };
-    hasOutstandingFilings: {
-      displayName: 'HasOutstandingFilings';
-      multiplicity: false;
-      nullable: true;
-      type: 'boolean';
-    };
-    operatorEntityId: {
-      displayName: 'OperatorEntityId';
+    mappingRelation: {
+      displayName: 'MappingRelation';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    snapshotDate: {
-      displayName: 'SnapshotDate';
-      multiplicity: false;
-      nullable: true;
-      type: 'timestamp';
-    };
-    socialSecurityStanding: {
-      displayName: 'SocialSecurityStanding';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
       type: 'string';
     };
-    standingId: {
-      displayName: 'StandingId';
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    targetConceptCode: {
+      displayName: 'TargetConceptCode';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    taxStanding: {
-      displayName: 'TaxStanding';
+    targetSchemeCode: {
+      displayName: 'TargetSchemeCode';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -98,32 +98,32 @@ export namespace recordRegulatoryStandingSnapshot {
   };
 
   /**
-   * Capture a point-in-time snapshot of the operator's standing across DRCOR, Tax Department, and social insurance registries.
+   * Record a verified crosswalk edge from ISO3166-CYP.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly conceptNodeId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
-    readonly drcorStanding: ActionParam.PrimitiveType<'string'>;
+    readonly crosswalkEdgeId: ActionParam.PrimitiveType<'string'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
-
-    readonly entityId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly hasOutstandingFilings?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly mappingRelation: ActionParam.PrimitiveType<'string'>;
 
-    readonly operatorEntityId: ActionParam.PrimitiveType<'string'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly snapshotDate?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly socialSecurityStanding?: ActionParam.PrimitiveType<'string'> | null;
+    readonly targetConceptCode: ActionParam.PrimitiveType<'string'>;
 
-    readonly standingId: ActionParam.PrimitiveType<'string'>;
-
-    readonly taxStanding: ActionParam.PrimitiveType<'string'>;
+    readonly targetSchemeCode: ActionParam.PrimitiveType<'string'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -133,70 +133,70 @@ export namespace recordRegulatoryStandingSnapshot {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Capture a point-in-time snapshot of the operator's standing across DRCOR, Tax Department, and social insurance registries.
+     * Record a verified crosswalk edge from ISO3166-CYP.
      */
     applyAction<OP extends ApplyActionOptions>(
-      args: recordRegulatoryStandingSnapshot.Params,
+      args: recordCrosswalkEdge.Params,
       options?: OP,
     ): Promise<ActionReturnTypeForOptions<OP>>;
 
     batchApplyAction<OP extends ApplyBatchActionOptions>(
-      args: ReadonlyArray<recordRegulatoryStandingSnapshot.Params>,
+      args: ReadonlyArray<recordCrosswalkEdge.Params>,
       options?: OP,
     ): Promise<ActionReturnTypeForOptions<OP>>;
   }
 }
 
 /**
- * Capture a point-in-time snapshot of the operator's standing across DRCOR, Tax Department, and social insurance registries.
+ * Record a verified crosswalk edge from ISO3166-CYP.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
+ * @param {ActionParam.PrimitiveType<"string">} [conceptNodeId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
- * @param {ActionParam.PrimitiveType<"string">} drcorStanding
+ * @param {ActionParam.PrimitiveType<"string">} crosswalkEdgeId
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
- * @param {ActionParam.PrimitiveType<"string">} [entityId]
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [hasOutstandingFilings]
- * @param {ActionParam.PrimitiveType<"string">} operatorEntityId
- * @param {ActionParam.PrimitiveType<"timestamp">} [snapshotDate]
- * @param {ActionParam.PrimitiveType<"string">} [socialSecurityStanding]
- * @param {ActionParam.PrimitiveType<"string">} standingId
- * @param {ActionParam.PrimitiveType<"string">} taxStanding
+ * @param {ActionParam.PrimitiveType<"string">} mappingRelation
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"string">} targetConceptCode
+ * @param {ActionParam.PrimitiveType<"string">} targetSchemeCode
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
-export interface recordRegulatoryStandingSnapshot extends ActionDefinition<recordRegulatoryStandingSnapshot.Signatures> {
+export interface recordCrosswalkEdge extends ActionDefinition<recordCrosswalkEdge.Signatures> {
   __DefinitionMetadata?: {
-    apiName: 'recordRegulatoryStandingSnapshot';
-    description: "Capture a point-in-time snapshot of the operator's standing across DRCOR, Tax Department, and social insurance registries.";
-    displayName: 'Record Regulatory Standing Snapshot';
+    apiName: 'recordCrosswalkEdge';
+    description: 'Record a verified crosswalk edge from ISO3166-CYP.';
+    displayName: 'Record Crosswalk Edge';
     modifiedEntities: {
-      RegulatoryStandingRecord: {
+      Iso3166CypCrosswalkEdge: {
         created: true;
         modified: false;
       };
     };
-    parameters: recordRegulatoryStandingSnapshot.ParamsDefinition;
-    rid: 'ri.action.record-regulatory-standing-snapshot';
+    parameters: recordCrosswalkEdge.ParamsDefinition;
+    rid: 'ri.action.record-crosswalk-edge';
     status: 'ACTIVE';
     type: 'action';
-    unsanitizedApiName: 'record-regulatory-standing-snapshot';
+    unsanitizedApiName: 'record-crosswalk-edge';
 
-    signatures: recordRegulatoryStandingSnapshot.Signatures;
+    signatures: recordCrosswalkEdge.Signatures;
   };
-  apiName: 'recordRegulatoryStandingSnapshot';
+  apiName: 'recordCrosswalkEdge';
   type: 'action';
-  unsanitizedApiName: 'record-regulatory-standing-snapshot';
+  unsanitizedApiName: 'record-crosswalk-edge';
   osdkMetadata: typeof $osdkMetadata;
 }
 
-export const recordRegulatoryStandingSnapshot: recordRegulatoryStandingSnapshot = {
-  apiName: 'recordRegulatoryStandingSnapshot',
+export const recordCrosswalkEdge: recordCrosswalkEdge = {
+  apiName: 'recordCrosswalkEdge',
   type: 'action',
-  unsanitizedApiName: 'record-regulatory-standing-snapshot',
+  unsanitizedApiName: 'record-crosswalk-edge',
   osdkMetadata: $osdkMetadata,
 };

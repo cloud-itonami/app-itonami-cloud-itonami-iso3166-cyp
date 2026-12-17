@@ -1,11 +1,33 @@
 export const REPO_FULL_NAME = "cloud-itonami/app-itonami-cloud-itonami-iso3166-cyp" as const;
 export const ONTOLOGY_RID = "ri.ontology.main.ontology.cloud-itonami-app-itonami-cloud-itonami-iso3166--v1" as const;
-export const ONTOLOGY_NAMESPACE = "cloud.itonami.cypruspublicprocurementmarketentry" as const;
+export const ONTOLOGY_NAMESPACE = "cloud.itonami.iso3166cyp" as const;
 export const ONTOLOGY_API_NAME = "cloudItonamiAppItonamiCloudItonamiIso3166Cyp" as const;
-export const ONTOLOGY_DISPLAY_NAME = "Cyprus Public-Sector Market-Entry Compliance Ontology" as const;
-export const ONTOLOGY_SUMMARY = "Governed ontology for an already-incorporated operator navigating public procurement and regulatory compliance in the Republic of Cyprus (ISO 3166 CYP), covering DRCOR registration, PPD e-tendering el" as const;
-export const INTERFACE_API_NAME = "DomainGovernedArtifact" as const;
-export const SDK_PACKAGE_NAME = "@itonami/cyprus-public-procurement-market-entry-osdk/1" as const;
+export const ONTOLOGY_DISPLAY_NAME = "ISO3166-CYP Canonical Taxonomy" as const;
+export const ONTOLOGY_SUMMARY = "ISO3166-CYP: cloud-itonami-iso3166-cyp" as const;
+export const INTERFACE_API_NAME = "gov.DomainGovernedArtifact" as const;
+export const CROSS_ONTOLOGY_MODE = true as const;
+export const ONTOLOGY_VERIFICATION_STATE = "confirmed" as const;
+export const CANONICAL_PARENT_OBJECT = "oac.BunruiTaikeiScheme" as const;
+export const CANONICAL_PARENT_INTERFACE = "oac.KuniChiikiBunrui" as const;
+export const IMPORTED_ONTOLOGY_REFS = ["west-manifest.governance-core (gov.DomainGovernedArtifact, gov.RepositoryAnchor)","itonami.oac.keisan.shushu (oac.BunruiTaikeiScheme)"] as const;
+export const CROSS_ONTOLOGY_LINKS = [
+  {
+    "apiName": "iso3166CypToRepositoryAnchor",
+    "fromObject": "Iso3166CypSchemeEntry",
+    "targetObject": "gov.RepositoryAnchor",
+    "targetOntology": "west-manifest.governance-core",
+    "foreignKey": "repositoryAnchorId"
+  },
+  {
+    "apiName": "iso3166CypToCanonicalParent",
+    "fromObject": "Iso3166CypSchemeEntry",
+    "targetObject": "oac.BunruiTaikeiScheme",
+    "targetOntology": "itonami.oac.keisan.shushu",
+    "foreignKey": "canonicalTargetId"
+  }
+] as const;
+export const MD_DOCS_INDEXED = 7 as const;
+export const SDK_PACKAGE_NAME = "@itonami/iso3166-cyp-osdk/1" as const;
 export const GREEN_CROSS_ADR = "ADR-2608130100" as const;
 export const CREDENTIAL_CARDS_ADR = "ADR-0093" as const;
 export const RESERVED_YATAVERSE_PORT = 8788 as const;
@@ -17,33 +39,23 @@ export const GOVERNANCE_STATUSES = ["admitted", "passed", "recorded", "blocked"]
 export type GovernanceStatus = (typeof GOVERNANCE_STATUSES)[number];
 
 export const OBJECT_TYPE_PRIMARY_KEYS = {
-  "IncorporatedOperator": "entityId",
-  "ProcurementEligibilityRecord": "eligibilityId",
-  "PublicProcurementTender": "tenderId",
-  "RegulatoryStandingRecord": "standingId",
-  "CompliancePhase": "phaseId",
-  "AuditLedgerEntry": "ledgerEntryId"
+  "Iso3166CypSchemeEntry": "schemeEntryId",
+  "Iso3166CypConceptNode": "conceptNodeId",
+  "Iso3166CypCrosswalkEdge": "crosswalkEdgeId",
+  "Iso3166CypReceipt": "receiptId"
 } as const;
 export const ACTION_BINDINGS = {
-  "verify-drcor-registration": {
-    "objectType": "IncorporatedOperator",
-    "primaryKey": "entityId"
+  "confirm-taxonomy-scheme": {
+    "objectType": "Iso3166CypSchemeEntry",
+    "primaryKey": "schemeEntryId"
   },
-  "assess-self-cleaning-eligibility": {
-    "objectType": "ProcurementEligibilityRecord",
-    "primaryKey": "eligibilityId"
+  "register-concept-node": {
+    "objectType": "Iso3166CypConceptNode",
+    "primaryKey": "conceptNodeId"
   },
-  "advance-compliance-phase": {
-    "objectType": "CompliancePhase",
-    "primaryKey": "phaseId"
-  },
-  "record-regulatory-standing-snapshot": {
-    "objectType": "RegulatoryStandingRecord",
-    "primaryKey": "standingId"
-  },
-  "log-audit-ledger-event": {
-    "objectType": "AuditLedgerEntry",
-    "primaryKey": "ledgerEntryId"
+  "record-crosswalk-edge": {
+    "objectType": "Iso3166CypCrosswalkEdge",
+    "primaryKey": "crosswalkEdgeId"
   }
 } as const;
 export type ActionApiName = keyof typeof ACTION_BINDINGS;
