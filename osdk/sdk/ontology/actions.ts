@@ -1,5 +1,3 @@
-export { advanceCompliancePhase } from './actions/advanceCompliancePhase.js';
-export { assessSelfCleaningEligibility } from './actions/assessSelfCleaningEligibility.js';
-export { logAuditLedgerEvent } from './actions/logAuditLedgerEvent.js';
-export { recordRegulatoryStandingSnapshot } from './actions/recordRegulatoryStandingSnapshot.js';
-export { verifyDrcorRegistration } from './actions/verifyDrcorRegistration.js';
+export { confirmTaxonomyScheme } from './actions/confirmTaxonomyScheme.js';
+export { recordCrosswalkEdge } from './actions/recordCrosswalkEdge.js';
+export { registerConceptNode } from './actions/registerConceptNode.js';
